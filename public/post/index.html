@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KgCebQluY6xCPVAeBr1aBNgpK+rJ9KbuBrWpTRV+JzQ='; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Post · Asistente de formularios</title>
+<style>
+:root{color-scheme:light dark;--bg:#f1f4f8;--paper:#fafcff;--ink:#152033;--muted:#536176;--line:#c5ceda;--accent:#234fb5}
+@media(prefers-color-scheme:dark){:root{--bg:#101722;--paper:#161f2c;--ink:#edf2fa;--muted:#aab6c8;--line:#354255;--accent:#a7c4ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:62rem;margin:auto;padding:clamp(1rem,4vw,3rem)}header,.card-top,.tools{display:flex;justify-content:space-between;align-items:center;gap:.7rem;flex-wrap:wrap}
+h1{font-size:clamp(1.75rem,5vw,2.6rem);line-height:1.15;margin:.6rem 0}h2{font-size:1rem;margin:0;overflow-wrap:anywhere}p{margin:.55rem 0}.muted{color:var(--muted)}
+.panel,.card{background:var(--paper);border:1px solid var(--line);border-radius:.6rem;padding:1rem;margin-top:.8rem}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:.65rem}
+#cards .card{margin:0}button,input,textarea{font:inherit;color:inherit;max-width:100%}
+button{cursor:pointer;color:var(--accent);background:var(--bg);border:1px solid var(--line);padding:.36rem .65rem;border-radius:.35rem;min-height:2.4rem}
+textarea,#filter{background:var(--bg);border:1px solid var(--line);border-radius:.35rem;padding:.45rem;width:100%}
+textarea{display:block;margin-top:.5rem;resize:vertical}input[type=file]{display:block;margin-top:.5rem}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}[hidden]{display:none!important}
+#status{min-height:1.5em;color:var(--accent);overflow-wrap:anywhere}
+</style>
+</head><body><main>
+<header><span class="muted">POST / JO.</span><label><input id="english" type="checkbox"> English</label></header>
+<h1 data-es="Datos para postular" data-en="Application details">Datos para postular</h1>
+<p class="muted" data-es="Copiá un dato por vez y pegalo en el formulario." data-en="Copy one field at a time and paste it into your application.">Copiá un dato por vez y pegalo en el formulario.</p>
+<section class="panel">
+<label for="profile-file" data-es="Abrir el JSON de JobAgent" data-en="Open your JobAgent JSON">Abrir el JSON de JobAgent</label>
+<input id="profile-file" type="file" accept=".json,application/json">
+<p class="muted" data-es="El archivo no se sube ni se guarda. Al recargar o cerrar la pestaña, se borra el perfil cargado." data-en="The file is not uploaded or stored. Reloading or closing the tab clears the loaded profile.">El archivo no se sube ni se guarda. Al recargar o cerrar la pestaña, se borra el perfil cargado.</p>
+</section>
+<p id="status" role="status"></p>
+<section id="results" hidden>
+<div class="tools"><label for="filter" data-es="Buscar un dato" data-en="Find a field">Buscar un dato</label><button id="clear" type="button" data-es="Quitar perfil" data-en="Clear profile">Quitar perfil</button></div>
+<input id="filter" type="search" autocomplete="off">
+<p id="count" class="muted" aria-live="polite"></p><div id="cards"></div>
+</section>
+<noscript>Para leer un archivo local y copiar campos, activá JavaScript. / JavaScript is required to read a local file and copy fields.</noscript>
+</main><script>(() => {
+"use strict";
+const byId = id => document.getElementById(id);
+const file = byId("profile-file"), grid = byId("cards"), status = byId("status"), filter = byId("filter");
+const en = byId("english"), clear = byId("clear");
+let data = null, generation = 0;
+const labels = [
+  ["firstName","Nombre","First name"], ["middleName","Segundo nombre","Middle name"], ["lastName","Apellido","Last name"],
+  ["email","Correo","Email"], ["phone","Teléfono completo","Full phone number"],
+  ["phoneCountryCode","Código telefónico de país","Phone country code"], ["phoneNational","Teléfono sin código de país","National phone number"],
+  ["location","Ubicación","Location"], ["country","País","Country"], ["province","Provincia","State / province"],
+  ["district","Partido","District"], ["city","Ciudad","City"], ["nationality","Nacionalidad","Nationality"],
+  ["linkedin","LinkedIn","LinkedIn"], ["github","GitHub","GitHub"], ["portfolio","Portafolio","Portfolio"]
+];
+const record = value => value && typeof value === "object" && !Array.isArray(value) ? value : {};
+const scalar = value => (typeof value === "string" || typeof value === "number") ? String(value).trim() : "";
+const tr = (es, english) => en.checked ? english : es;
+const text = (tag, value) => {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  return node;
+};
+function rowsFrom(input) {
+  const p = record(input.perfil ?? input.profile ?? input), id = record(p.identity), salary = record(p.pretension ?? input.pretension);
+  if (!Object.keys(id).length && !Object.keys(record(p.answers)).length)
+    throw new Error("profile");
+  const lang = tr("es","en"), rows = [];
+  const add = (label, value) => { if (scalar(value)) rows.push([label, scalar(value)]); };
+  add(tr("Nombre completo","Full name"), [id.firstName,id.middleName,id.lastName].map(scalar).filter(Boolean).join(" "));
+  labels.forEach(([key,es,english]) => add(tr(es,english), id[key]));
+  add(tr("Titular profesional","Professional headline"), record(p.headlines)[lang]);
+  add(tr("Presentación profesional","Professional summary"), record(p.summaries)[lang]);
+  add(tr("CV en inglés · enlace","English CV · link"), p.cvPublicoIngles ?? input.cvPublicoIngles);
+  // Do not derive or substitute net/current pay for the explicitly gross target.
+  const gross = scalar(salary.brutoMensualObjetivo);
+  if (gross) add(tr("Pretensión bruta mensual","Gross monthly salary expectation"), [salary.moneda,gross].map(scalar).filter(Boolean).join(" "));
+  if (Array.isArray(p.skills)) add(tr("Habilidades","Skills"), p.skills.map(scalar).filter(Boolean).join(", "));
+  for (const [key,value] of Object.entries(record(p.practicalYears))) add(tr("Años de experiencia: ","Years of experience: ") + key,value);
+  for (const [key,value] of Object.entries(record(p.answers))) add(key,value);
+  return rows;
+}
+function render() {
+  grid.replaceChildren();
+  if (!data) return;
+  const needle = filter.value.trim().toLocaleLowerCase();
+  const rows = rowsFrom(data).filter(row => row.some(value => value.toLocaleLowerCase().includes(needle)));
+  byId("count").textContent = rows.length + tr(" campos"," fields");
+  if (!rows.length) grid.append(text("p",tr("No hay campos que coincidan.","No matching fields.")));
+  for (const [name,value] of rows) {
+    const card = document.createElement("section"), top = document.createElement("div"), area = document.createElement("textarea");
+    card.className = "card";
+    top.className = "card-top";
+    area.value = value;
+    area.readOnly = true;
+    area.spellcheck = false;
+    area.rows = value.length > 140 ? 4 : 2;
+    area.setAttribute("aria-label",name);
+    const button = text("button",tr("Copiar","Copy"));
+    button.type = "button";
+    button.setAttribute("aria-label",tr("Copiar: ","Copy: ") + name);
+    button.addEventListener("click",async () => {
+      try {
+        await navigator.clipboard.writeText(value);
+        status.textContent = tr("Copiado: ","Copied: ") + name;
+        button.textContent = tr("Copiado","Copied");
+        setTimeout(() => { button.textContent = tr("Copiar","Copy"); }, 1300);
+      } catch {
+        area.focus();
+        area.select();
+        status.textContent = tr("Texto seleccionado. Usá Ctrl+C o ⌘C.","Text selected. Press Ctrl+C or ⌘C.");
+      }
+    });
+    top.append(text("h2",name),button);
+    card.append(top,area);
+    grid.append(card);
+  }
+}
+function localize() {
+  document.documentElement.lang = tr("es","en");
+  for (const node of document.querySelectorAll("[data-es][data-en]")) node.textContent = node.dataset[document.documentElement.lang];
+  filter.placeholder = tr("Ej. correo, SQL o salario","E.g. email, SQL or salary");
+  status.textContent = "";
+  render();
+}
+file.addEventListener("change",async () => {
+  const chosen = file.files[0], attempt = ++generation;
+  file.value = "";
+  if (!chosen) return;
+  data = null;
+  byId("results").hidden = true;
+  render();
+  try {
+    if (chosen.size > 5_000_000) throw new Error("size");
+    const input = JSON.parse((await chosen.text()).replace(/^\uFEFF/,""));
+    if (attempt !== generation) return;
+    if (!rowsFrom(record(input)).length) throw new Error("empty");
+    data = input;
+    filter.value = "";
+    byId("results").hidden = false;
+    render();
+    status.textContent = tr("Perfil cargado. Revisá cada valor antes de pegarlo.","Profile loaded. Review each value before pasting.");
+  } catch {
+    if (attempt !== generation) return;
+    status.textContent = tr("No pude leer el perfil. Elegí el JSON de JobAgent de hasta 5 MB.","Could not read the profile. Choose a JobAgent JSON file up to 5 MB.");
+  }
+});
+clear.addEventListener("click",() => {
+  generation++;
+  data = null;
+  filter.value = "";
+  byId("results").hidden = true;
+  render();
+  status.textContent = tr("Perfil quitado de esta pestaña.","Profile removed from this tab.");
+  file.focus();
+});
+filter.addEventListener("input",render);
+en.addEventListener("change",localize);
+localize();
+})();</script></body></html>

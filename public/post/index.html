@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KgCebQluY6xCPVAeBr1aBNgpK+rJ9KbuBrWpTRV+JzQ='; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Petp21UyRuqBJBvZTiAtlGpF0vB5k7Umthsif/sGO50='; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -34,6 +34,7 @@ textarea{display:block;margin-top:.5rem;resize:vertical}input[type=file]{display
 <section id="results" hidden>
 <div class="tools"><label for="filter" data-es="Buscar un dato" data-en="Find a field">Buscar un dato</label><button id="clear" type="button" data-es="Quitar perfil" data-en="Clear profile">Quitar perfil</button></div>
 <input id="filter" type="search" autocomplete="off">
+<label><input id="show-short" type="checkbox"> <span data-es="Mostrar datos cortos" data-en="Show short fields">Mostrar datos cortos</span></label>
 <p id="count" class="muted" aria-live="polite"></p><div id="cards"></div>
 </section>
 <noscript>Para leer un archivo local y copiar campos, activá JavaScript. / JavaScript is required to read a local file and copy fields.</noscript>
@@ -41,7 +42,7 @@ textarea{display:block;margin-top:.5rem;resize:vertical}input[type=file]{display
 "use strict";
 const byId = id => document.getElementById(id);
 const file = byId("profile-file"), grid = byId("cards"), status = byId("status"), filter = byId("filter");
-const en = byId("english"), clear = byId("clear");
+const en = byId("english"), clear = byId("clear"), short = byId("show-short");
 let data = null, generation = 0;
 const labels = [
   ["firstName","Nombre","First name"], ["middleName","Segundo nombre","Middle name"], ["lastName","Apellido","Last name"],
@@ -59,13 +60,20 @@ const text = (tag, value) => {
   node.textContent = value;
   return node;
 };
+function fullName(id) {
+  const first = scalar(id.firstName).split(/\s+/).filter(Boolean);
+  const norm = value => value.normalize("NFD").replace(/\p{M}/gu,"").toLocaleLowerCase("es");
+  const firstTokens = new Set(first.map(norm));
+  const middle = scalar(id.middleName).split(/\s+/).filter(word => word && !firstTokens.has(norm(word)));
+  return [...first,...middle,scalar(id.lastName)].filter(Boolean).join(" ");
+}
 function rowsFrom(input) {
   const p = record(input.perfil ?? input.profile ?? input), id = record(p.identity), salary = record(p.pretension ?? input.pretension);
   if (!Object.keys(id).length && !Object.keys(record(p.answers)).length)
     throw new Error("profile");
   const lang = tr("es","en"), rows = [];
   const add = (label, value) => { if (scalar(value)) rows.push([label, scalar(value)]); };
-  add(tr("Nombre completo","Full name"), [id.firstName,id.middleName,id.lastName].map(scalar).filter(Boolean).join(" "));
+  add(tr("Nombre completo","Full name"), fullName(id));
   labels.forEach(([key,es,english]) => add(tr(es,english), id[key]));
   add(tr("Titular profesional","Professional headline"), record(p.headlines)[lang]);
   add(tr("Presentación profesional","Professional summary"), record(p.summaries)[lang]);
@@ -82,7 +90,7 @@ function render() {
   grid.replaceChildren();
   if (!data) return;
   const needle = filter.value.trim().toLocaleLowerCase();
-  const rows = rowsFrom(data).filter(row => row.some(value => value.toLocaleLowerCase().includes(needle)));
+  const rows = rowsFrom(data).filter(row => (short.checked || row[1].length >= 80) && row.some(value => value.toLocaleLowerCase().includes(needle)));
   byId("count").textContent = rows.length + tr(" campos"," fields");
   if (!rows.length) grid.append(text("p",tr("No hay campos que coincidan.","No matching fields.")));
   for (const [name,value] of rows) {
@@ -153,6 +161,7 @@ clear.addEventListener("click",() => {
   file.focus();
 });
 filter.addEventListener("input",render);
+short.addEventListener("change",render);
 en.addEventListener("change",localize);
 localize();
 })();</script></body></html>

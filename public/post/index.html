@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Petp21UyRuqBJBvZTiAtlGpF0vB5k7Umthsif/sGO50='; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KY9B7El7yR5TG+f29gfWPeSZPT9OkYeQbdydz498xYg='; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -34,7 +34,7 @@ textarea{display:block;margin-top:.5rem;resize:vertical}input[type=file]{display
 <section id="results" hidden>
 <div class="tools"><label for="filter" data-es="Buscar un dato" data-en="Find a field">Buscar un dato</label><button id="clear" type="button" data-es="Quitar perfil" data-en="Clear profile">Quitar perfil</button></div>
 <input id="filter" type="search" autocomplete="off">
-<label><input id="show-short" type="checkbox"> <span data-es="Mostrar datos cortos" data-en="Show short fields">Mostrar datos cortos</span></label>
+<label><input id="show-short" type="checkbox"> <span data-es="Mostrar respuestas de sí/no y números" data-en="Show yes/no and numeric answers">Mostrar respuestas de sí/no y números</span></label>
 <p id="count" class="muted" aria-live="polite"></p><div id="cards"></div>
 </section>
 <noscript>Para leer un archivo local y copiar campos, activá JavaScript. / JavaScript is required to read a local file and copy fields.</noscript>
@@ -67,12 +67,16 @@ function fullName(id) {
   const middle = scalar(id.middleName).split(/\s+/).filter(word => word && !firstTokens.has(norm(word)));
   return [...first,...middle,scalar(id.lastName)].filter(Boolean).join(" ");
 }
+function isSimpleAnswer(value) {
+  const normalized = value.toLocaleLowerCase("es").normalize("NFD").replace(/\p{M}/gu,"").replace(/[.!?¡¿]+$/u,"").trim();
+  return /^(?:si|no|yes|[+-]?\d+(?:[.,]\d+)?)$/u.test(normalized);
+}
 function rowsFrom(input) {
   const p = record(input.perfil ?? input.profile ?? input), id = record(p.identity), salary = record(p.pretension ?? input.pretension);
   if (!Object.keys(id).length && !Object.keys(record(p.answers)).length)
     throw new Error("profile");
   const lang = tr("es","en"), rows = [];
-  const add = (label, value) => { if (scalar(value)) rows.push([label, scalar(value)]); };
+  const add = (label, value, isAnswer = false) => { const content = scalar(value); if (content) rows.push([label, content, isAnswer && isSimpleAnswer(content)]); };
   add(tr("Nombre completo","Full name"), fullName(id));
   labels.forEach(([key,es,english]) => add(tr(es,english), id[key]));
   add(tr("Titular profesional","Professional headline"), record(p.headlines)[lang]);
@@ -82,15 +86,15 @@ function rowsFrom(input) {
   const gross = scalar(salary.brutoMensualObjetivo);
   if (gross) add(tr("Pretensión bruta mensual","Gross monthly salary expectation"), [salary.moneda,gross].map(scalar).filter(Boolean).join(" "));
   if (Array.isArray(p.skills)) add(tr("Habilidades","Skills"), p.skills.map(scalar).filter(Boolean).join(", "));
-  for (const [key,value] of Object.entries(record(p.practicalYears))) add(tr("Años de experiencia: ","Years of experience: ") + key,value);
-  for (const [key,value] of Object.entries(record(p.answers))) add(key,value);
+  for (const [key,value] of Object.entries(record(p.practicalYears))) add(tr("Años de experiencia: ","Years of experience: ") + key,value,true);
+  for (const [key,value] of Object.entries(record(p.answers))) add(key,value,true);
   return rows;
 }
 function render() {
   grid.replaceChildren();
   if (!data) return;
   const needle = filter.value.trim().toLocaleLowerCase();
-  const rows = rowsFrom(data).filter(row => (short.checked || row[1].length >= 80) && row.some(value => value.toLocaleLowerCase().includes(needle)));
+  const rows = rowsFrom(data).filter(([name,value,simple]) => (short.checked || !simple) && [name,value].some(text => text.toLocaleLowerCase().includes(needle)));
   byId("count").textContent = rows.length + tr(" campos"," fields");
   if (!rows.length) grid.append(text("p",tr("No hay campos que coincidan.","No matching fields.")));
   for (const [name,value] of rows) {

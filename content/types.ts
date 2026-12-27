@@ -8,6 +8,17 @@ export interface ProjectLink {
   url: string;
 }
 
+export type AiTool = "chatgpt" | "claude";
+
+export interface ProjectStatusUpdate {
+  date: string;
+  dateLabel: Localized<string>;
+  summary: Localized<string>;
+  progress: Localized<string[]>;
+  next: Localized<string>;
+  aiTools?: AiTool[];
+}
+
 export interface Project {
   slug: string;
   path: Localized<string>;
@@ -31,6 +42,7 @@ export interface Project {
   demo?: string;
   repositories?: ProjectLink[];
   status: Localized<string>;
+  statusUpdate?: ProjectStatusUpdate;
   year?: string;
   learnings: Localized<string>;
   aiAssisted?: boolean | "throughout";

@@ -3,6 +3,7 @@
 The public ``CV`` records are the general-purpose resumes linked by the site.
 ``CV_VARIANTS`` derives role-specific application resumes from the same facts,
 so contact, dates, education, and verified experience do not drift.
+``CV_HARVARD`` holds the photo-free Harvard layout of every profile for ATS portals.
 """
 
 from copy import deepcopy
@@ -60,8 +61,8 @@ CV = {
                 "heading": "WIRIN | Desarrollador Backend | Proyecto académico en equipo",
                 "period": "2025 - Actualidad",
                 "bullets": [
-                    "Mi aporte principal fue el backend. Desarrollé la API en .NET 8, trabajé en la persistencia con Entity Framework Core y me encargué del despliegue en Azure.",
-                    "El equipo presentó WIRIN en la 23.ª JBDU y valida el producto con personal bibliotecario antes de implementarlo en la biblioteca de la UNLaM.",
+                    "Desarrollé la API en .NET 8, trabajé en la persistencia con Entity Framework Core y me encargué del despliegue en Azure. El backend fue mi aporte principal al equipo.",
+                    "El equipo presentó WIRIN en la 23.ª Jornada sobre la Biblioteca Digital Universitaria (JBDU) y valida el producto con personal bibliotecario antes de implementarlo en la biblioteca de la UNLaM.",
                 ],
             },
             {
@@ -73,13 +74,14 @@ CV = {
             },
         ],
         "education": [
-            ("Licenciatura en Gestión de Tecnología | Universidad Nacional de La Matanza", "2026 - 2027 | En curso"),
-            ("Tecnicatura Universitaria en Desarrollo Web | Universidad Nacional de La Matanza", "2022 - 2025 | Promedio: 8,6/10"),
-            ("Técnico en Electrónica | Instituto San José (A-355)", "2014 - 2019"),
+            # degree, institution, dates, optional detail
+            ("Licenciatura en Gestión de Tecnología", "Universidad Nacional de La Matanza (UNLaM)", "2026 - 2027", "En curso"),
+            ("Tecnicatura Universitaria en Desarrollo Web", "Universidad Nacional de La Matanza (UNLaM)", "2022 - 2025", "Promedio: 8,6/10"),
+            ("Técnico en Electrónica", "Instituto San José (A-355)", "2014 - 2019", None),
         ],
         "skills": [
             ("Power Platform", "Power Apps, Power Automate, Dataverse y SharePoint"),
-            ("Desarrollo", ".NET 8, ASP.NET Core Web API, Angular, Node.js"),
+            ("Desarrollo", ".NET 8, ASP.NET Core Web API, Angular, SharePoint Framework (SPFx), Node.js"),
             ("Datos, Azure y entrega", "Entity Framework Core, SQL Server, PostgreSQL, Azure, Azure DevOps, Git, Test & Feedback"),
             ("Gestión y producto", "Relevamiento con usuarios, análisis de viabilidad, estimación, priorización, delegación, capacitación y validación funcional"),
         ],
@@ -114,7 +116,7 @@ CV = {
                 "Gather requirements with the client and the functional analyst. Assess feasibility, estimate effort, and assign work according to priority.",
                 "Configure data in Dataverse and automate workflows with Power Automate. Test changes before releasing them to production.",
                 "Manage roles and permissions across Dataverse, SharePoint, and corporate AD groups, aligning access with each user profile's responsibilities.",
-                "Built a reusable Power Apps UX framework with the design team and trained the development team and YPF stakeholders to use it. I now coordinate improvements and help new team members get started.",
+                "Built a reusable Power Apps UX framework with the design team and trained the development team and YPF stakeholders to use it. Now coordinate improvements and help new team members get started.",
             ],
         },
         "projects": [
@@ -122,26 +124,26 @@ CV = {
                 "heading": "WIRIN | Backend Developer | Academic team project",
                 "period": "2025 - Present",
                 "bullets": [
-                    "My main contribution was the backend. I developed the .NET 8 API, worked on data persistence with Entity Framework Core, and handled deployment on Azure.",
-                    "The team presented WIRIN at the 23rd University Digital Library Conference and is validating it with library staff before implementation at UNLaM's library.",
+                    "Developed the .NET 8 API, worked on data persistence with Entity Framework Core, and handled deployment on Azure. The backend was my main contribution to the team.",
+                    "The team presented WIRIN at the 23rd University Digital Library Conference (JBDU) and is validating it with library staff before implementation at UNLaM's library.",
                 ],
             },
             {
                 "heading": "Balcarce Racing Simulator",
                 "period": "2026",
                 "bullets": [
-                    "3D simulator built in Godot entirely with AI to learn how to maintain a complex project over time and assess the limits of that approach.",
+                    "Built a 3D simulator in Godot entirely with AI to learn how to maintain a complex project over time and assess the limits of that approach.",
                 ],
             },
         ],
         "education": [
-            ("Bachelor's Degree in Technology Management | Universidad Nacional de La Matanza", "2026 - 2027 | In progress"),
-            ("University Degree in Web Development | Universidad Nacional de La Matanza", "2022 - 2025 | GPA: 8.6/10"),
-            ("Electronics Technician | Instituto San José (A-355)", "2014 - 2019"),
+            ("Bachelor's Degree in Technology Management", "Universidad Nacional de La Matanza (UNLaM)", "2026 - 2027", "In progress"),
+            ("University Degree in Web Development", "Universidad Nacional de La Matanza (UNLaM)", "2022 - 2025", "GPA: 8.6/10"),
+            ("Electronics Technician", "Instituto San José (A-355)", "2014 - 2019", None),
         ],
         "skills": [
             ("Power Platform", "Power Apps, Power Automate, Dataverse, and SharePoint"),
-            ("Development", ".NET 8, ASP.NET Core Web API, Angular, Node.js"),
+            ("Development", ".NET 8, ASP.NET Core Web API, Angular, SharePoint Framework (SPFx), Node.js"),
             ("Data, Azure, and delivery", "Entity Framework Core, SQL Server, PostgreSQL, Azure, Azure DevOps, Git, Test & Feedback"),
             ("Leadership and product", "User discovery, feasibility analysis, estimation, prioritization, delegation, training, and functional validation"),
         ],
@@ -258,7 +260,7 @@ VARIANT_DEFINITIONS = {
             ],
             "skills": [
                 ("Backend y datos", ".NET 8, ASP.NET Core Web API, Entity Framework Core, SQL Server, PostgreSQL"),
-                ("Frontend", "Angular, SharePoint Framework"),
+                ("Frontend", "Angular, SharePoint Framework (SPFx)"),
                 ("Soluciones empresariales", "Power Apps, Dataverse, Power Automate, SharePoint, integraciones, roles y permisos"),
                 ("Entrega y colaboración", "Azure, Git, Azure DevOps, pruebas funcionales, relevamiento, estimación, trabajo en equipo y comunicación"),
             ],
@@ -279,7 +281,7 @@ VARIANT_DEFINITIONS = {
             ],
             "skills": [
                 ("Backend and data", ".NET 8, ASP.NET Core Web API, Entity Framework Core, SQL Server, PostgreSQL"),
-                ("Frontend", "Angular, SharePoint Framework"),
+                ("Frontend", "Angular, SharePoint Framework (SPFx)"),
                 ("Enterprise solutions", "Power Apps, Dataverse, Power Automate, SharePoint, integrations, roles, and permissions"),
                 ("Delivery and collaboration", "Azure, Git, Azure DevOps, functional testing, discovery, estimation, teamwork, and communication"),
             ],
@@ -306,3 +308,21 @@ for slug, localized in VARIANT_DEFINITIONS.items():
         data["pdf_filename"] = _variant_filename(slug, locale, "pdf")
         data["variant_slug"] = slug
         CV_VARIANTS[slug][locale] = data
+
+
+def _harvard(data, slug, locale):
+    """Photo-free copy of a profile for the Harvard layout; the facts stay identical."""
+    data = deepcopy(data)
+    data.update(
+        layout="harvard",
+        photo=False,
+        filename=_variant_filename(f"harvard-{slug}", locale, "docx"),
+        pdf_filename=_variant_filename(f"harvard-{slug}", locale, "pdf"),
+    )
+    return data
+
+
+CV_HARVARD = {
+    slug: {locale: _harvard(data, slug, locale) for locale, data in localized.items()}
+    for slug, localized in {"general": CV, **CV_VARIANTS}.items()
+}

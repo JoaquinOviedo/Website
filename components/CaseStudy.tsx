@@ -1,3 +1,4 @@
+import { AiToolLabel } from "@/components/AiToolIcon";
 import { copy } from "@/content/copy";
 import { profile, projects, type Locale } from "@/content/portfolio";
 import { ProjectGallery, type GallerySlug } from "@/components/ProjectGallery";
@@ -16,6 +17,7 @@ export function CaseStudy({ locale, slug }: { locale: Locale; slug: string }) {
   const otherLocale = locale === "es" ? "en" : "es";
   const detailLabel = project.type === "academic" ? t.caseStudyLabel : t.projectDetailsLabel;
   const hasContribution = project.type !== "personal";
+  const update = project.statusUpdate;
   const hasGallery = Object.hasOwn(projectMedia, slug);
   const isSimulator = project.group === "simulator";
   const sectionNumbers = hasContribution
@@ -89,6 +91,25 @@ export function CaseStudy({ locale, slug }: { locale: Locale; slug: string }) {
               {project.imageCredit && <> <a href={project.imageCredit.url}>{project.imageCredit.label}</a></>}
             </figcaption>
           </figure>
+        )}
+        {update && (
+          <section className="case-feature-list case-status" aria-labelledby="case-status-title">
+            <h2 id="case-status-title">{t.projectStatusUpdate}</h2>
+            <time dateTime={update.date}>{update.dateLabel[locale]}</time>
+            <p>{update.summary[locale]}</p>
+            {update.aiTools && (
+              <div className="case-ai-tools">
+                <span id="case-ai-tools-label">{t.projectAITools}</span>
+                <ul aria-labelledby="case-ai-tools-label">
+                  {update.aiTools.map((tool) => <li key={tool}><AiToolLabel tool={tool} /></li>)}
+                </ul>
+              </div>
+            )}
+            <ul>
+              {update.progress[locale].map((item) => <li key={item}>{item}</li>)}
+            </ul>
+            <p><strong>{t.projectNextSteps}</strong> {update.next[locale]}</p>
+          </section>
         )}
         <div className={`case-grid${hasContribution ? "" : " personal-project"}`}>
           <section>

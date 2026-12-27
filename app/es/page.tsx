@@ -1,4 +1,14 @@
-import type { Metadata } from "next";
 import { Portfolio } from "@/components/Portfolio";
-export const metadata: Metadata = { title: { absolute: "Joaquín Oviedo · Software Developer" }, description: "Portfolio de Joaquín Oviedo: Power Platform, desarrollo con .NET y gestión de soluciones empresariales.", alternates: { canonical: "/es", languages: { "es-AR": "/es", en: "/en" } }, openGraph: { locale: "es_AR" } };
-export default function Page() { return <Portfolio locale="es" />; }
+import { pageMetadata } from "@/lib/metadata";
+
+export const metadata = pageMetadata({
+  locale: "es",
+  paths: { es: "/es", en: "/en" },
+  title: "Joaquín Oviedo · Software Developer",
+  description: "Portfolio de Joaquín Oviedo: Power Platform, desarrollo con .NET y gestión de soluciones empresariales.",
+  home: true,
+});
+
+export default function Page() {
+  return <Portfolio locale="es" />;
+}

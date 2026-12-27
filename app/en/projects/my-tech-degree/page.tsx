@@ -1,14 +1,12 @@
-import type { Metadata } from "next";
 import { CaseStudy } from "@/components/CaseStudy";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  locale: "en",
+  paths: { es: "/es/proyectos/mi-carrera-tech", en: "/en/projects/my-tech-degree" },
   title: "My Tech Degree",
   description: "A local tool for tracking university courses, exams, grades, and prerequisites.",
-  alternates: {
-    canonical: "/en/projects/my-tech-degree",
-    languages: { "es-AR": "/es/proyectos/mi-carrera-tech", en: "/en/projects/my-tech-degree" },
-  },
-};
+});
 
 export default function Page() {
   return <CaseStudy locale="en" slug="mi-carrera-tech" />;

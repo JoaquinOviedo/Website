@@ -8,6 +8,28 @@ async function render(path) {
   return worker.fetch(new Request(`http://localhost${path}`, { headers: { accept: "text/html" } }), { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } }, { waitUntil() {}, passThroughOnException() {} });
 }
 
+for (const path of ["/es", "/en", "/es/proyectos/wirin", "/en/projects/mi-espacio"]) {
+  test(`${path} is shareable and declares its final address`, async () => {
+    const html = await (await render(path)).text();
+    assert.match(html, /property="og:image" content="[^"]+\/og\.png"/);
+    assert.match(html, /property="og:site_name" content="Joaquín Oviedo"/);
+    assert.match(html, new RegExp(`rel="canonical" href="https://[^"]+${path}/"`));
+    assert.match(html, /hrefLang="x-default"/i);
+  });
+}
+
+for (const [path, status, tools] of [
+  ["/es/proyectos/balcarce-racing-simulator", "Diciembre de 2026", "En desarrollo con"],
+  ["/en/projects/balcarce-racing-simulator", "December 2026", "Being developed with"],
+]) {
+  test(`status update names both AI tools on ${path}`, async () => {
+    const html = await (await render(path)).text();
+    assert.ok(html.includes(status));
+    const list = html.slice(html.indexOf(tools)).match(/<ul[^>]*>(.*?)<\/ul>/s)[1];
+    assert.match(list, /<svg[^>]*aria-hidden="true".*ChatGPT.*<svg[^>]*aria-hidden="true".*Claude/s);
+  });
+}
+
 for (const [path, expected] of [
   ["/es", "Construyo y gestiono"],
   ["/en", "I build and manage"],

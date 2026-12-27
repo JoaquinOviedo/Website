@@ -1,14 +1,12 @@
-import type { Metadata } from "next";
 import { CaseStudy } from "@/components/CaseStudy";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  locale: "es",
+  paths: { es: "/es/proyectos/finanzas-personales", en: "/en/projects/personal-finance" },
   title: "Gestión financiera personal",
   description: "Herramienta local para presupuesto, fondo de emergencia, inversiones y evolución patrimonial.",
-  alternates: {
-    canonical: "/es/proyectos/finanzas-personales",
-    languages: { "es-AR": "/es/proyectos/finanzas-personales", en: "/en/projects/personal-finance" },
-  },
-};
+});
 
 export default function Page() {
   return <CaseStudy locale="es" slug="finanzas-personales" />;

@@ -51,9 +51,11 @@ The interactive design-system showcase lives in `components/FrameworkPrototype.t
 
 ## CVs
 
-The bilingual CV content is centralized in `scripts/cv_content.py`; update facts there instead of editing PDF and DOCX generators separately. `scripts/build_cvs.py` produces the editable Harvard/ATS-style sources under `documents/cv/`, while `scripts/build_cv_pdfs.py` writes the public PDFs to their stable URLs under `public/cv/` and mirrors verified copies to `output/pdf/`.
+The bilingual CV content is centralized in `scripts/cv_content.py`; update facts there instead of editing PDF and DOCX generators separately. `scripts/build_cvs.py` produces the editable ATS-friendly sources under `documents/cv/`, while `scripts/build_cv_pdfs.py` writes the public PDFs to their stable URLs under `public/cv/` and mirrors verified copies to `output/pdf/`.
 
 The Spanish version includes the professional portrait intentionally selected for the Argentine market. The English version is text-only and ATS-first. Both remain A4, one-column, one-page documents without tables, sidebars, headers, footers, skill bars, or unverifiable proficiency claims.
+
+Photo-free Harvard versions of every profile, in both languages, live in `documents/cv/harvard/` for ATS portals. See `docs/CV_VARIANTS.md`.
 
 Rebuild and verify with the workspace Python runtime:
 
@@ -79,4 +81,4 @@ The header shows the visitor's device time. Weather is opt-in: only after the vi
 
 ## Deployment
 
-The initial target is GitHub Pages through `.github/workflows/deploy-pages.yml`; set `NEXT_PUBLIC_SITE_URL` to the Pages origin before publishing. When a custom `joaquinoviedo.com` or `.com.ar` domain is available, update that variable and the repository Pages configuration. Run `npm run validate` before every release. Do not execute an external deployment without explicit authorization.
+The site is published at `joaquinoviedo.com` with GitHub Pages through `.github/workflows/deploy-pages.yml`; every push to `main` deploys it. Page metadata comes from `lib/metadata.ts`, which gives each route its canonical address and social image. Run `npm run validate` before every release. Do not execute an external deployment without explicit authorization.

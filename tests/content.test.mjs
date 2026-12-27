@@ -335,7 +335,7 @@ test("all featured projects have localized recruiter-friendly case-study routes"
   assert.match(content, /\/en\/projects\/personal-finance/);
   assert.match(content, /\/es\/proyectos\/mi-carrera-tech/);
   assert.match(content, /\/en\/projects\/my-tech-degree/);
-  assert.match(sitemap, /projects\.flatMap/);
+  assert.match(sitemap, /projects\.map/);
   for (const route of [
     "/es/proyectos/finanzas-personales",
     "/en/projects/personal-finance",
@@ -521,4 +521,21 @@ test("language proficiency is concise, bilingual, and does not claim an unverifi
   assert.match(copy, /"Portuguese", "A2"/);
   assert.doesNotMatch(copy, /\b(?:B2|C1|fluent)\b/i);
   assert.match(portfolio, /t\.languageItems\.map/);
+});
+
+test("small accent text meets WCAG AA in both themes", async () => {
+  const css = await readFile("app/globals.css", "utf8");
+  const luminance = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const values = (name) => [...css.matchAll(new RegExp(`--${name}: (#[0-9a-f]{6});`, "g"))].map((match) => match[1]);
+  const accents = values("accent");
+  assert.equal(accents.length, 2);
+  for (const background of ["bg", "surface", "paper"]) {
+    values(background).forEach((color, theme) => {
+      const [light, dark] = [luminance(color), luminance(accents[theme])].sort((a, b) => b - a);
+      assert.ok((light + 0.05) / (dark + 0.05) >= 4.5, `accent on --${background}, theme ${theme}`);
+    });
+  }
 });

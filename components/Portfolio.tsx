@@ -50,7 +50,11 @@ export function Portfolio({ locale }: { locale: Locale }) {
   }
 
   async function copyEmail() {
-    await navigator.clipboard.writeText(getPublicEmail());
+    try {
+      await navigator.clipboard.writeText(getPublicEmail());
+    } catch {
+      return; // The address stays visible and selectable when clipboard access is denied.
+    }
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2200);
   }
@@ -66,7 +70,11 @@ export function Portfolio({ locale }: { locale: Locale }) {
     const email = String(form.get("email") ?? "");
     if (email && !/^\S+@\S+\.\S+$/.test(email)) next.email = t.invalidEmail;
     setErrors(next);
-    if (Object.keys(next).length) return;
+    const firstInvalid = Object.keys(next)[0];
+    if (firstInvalid) {
+      formElement.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)?.focus();
+      return;
+    }
 
     setFormStatus("sending");
     try {
@@ -100,7 +108,7 @@ export function Portfolio({ locale }: { locale: Locale }) {
         <a
           className="brand"
           href="#inicio"
-          aria-label={`${profile.name} — ${t.nav[0]}`}
+          aria-label={`JO. ${profile.name} — ${t.nav[0]}`}
         >
           JO<span>.</span>
         </a>
@@ -341,6 +349,7 @@ export function Portfolio({ locale }: { locale: Locale }) {
                 id="name"
                 name="name"
                 autoComplete="name"
+                aria-required="true"
                 aria-invalid={!!errors.name}
                 aria-describedby={errors.name ? "name-error" : undefined}
               />
@@ -357,6 +366,7 @@ export function Portfolio({ locale }: { locale: Locale }) {
                 name="email"
                 type="email"
                 autoComplete="email"
+                aria-required="true"
                 aria-invalid={!!errors.email}
                 aria-describedby={errors.email ? "email-error" : undefined}
               />
@@ -371,6 +381,7 @@ export function Portfolio({ locale }: { locale: Locale }) {
               <input
                 id="subject"
                 name="subject"
+                aria-required="true"
                 aria-invalid={!!errors.subject}
                 aria-describedby={errors.subject ? "subject-error" : undefined}
               />
@@ -383,6 +394,7 @@ export function Portfolio({ locale }: { locale: Locale }) {
               <textarea
                 id="message"
                 name="message"
+                aria-required="true"
                 rows={5}
                 aria-invalid={!!errors.message}
                 aria-describedby={errors.message ? "message-error" : undefined}
@@ -431,7 +443,7 @@ export function Portfolio({ locale }: { locale: Locale }) {
         </section>
       </main>
       <footer>
-        <p>
+        <p suppressHydrationWarning>
           © {new Date().getFullYear()} {profile.name}
         </p>
         <div>

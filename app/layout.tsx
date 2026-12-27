@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { withBasePath } from "@/lib/basePath";
+import { siteUrl, socialImage } from "@/lib/metadata";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://joaquinoviedo.com";
 const siteOrigin = new URL(siteUrl).origin;
 const absoluteAsset = (path: string) => new URL(withBasePath(path), siteOrigin).toString();
 
@@ -21,14 +21,17 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Joaquín Oviedo",
-    images: [absoluteAsset("/og.png")],
+    images: [socialImage],
   },
-  twitter: { card: "summary_large_image", images: [absoluteAsset("/og.png")] },
+  twitter: { card: "summary_large_image", images: [socialImage.url] },
 };
 
 export const viewport: Viewport = {
   colorScheme: "light dark",
-  themeColor: "#10251f",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f1f4f8" },
+    { media: "(prefers-color-scheme: dark)", color: "#101722" },
+  ],
 };
 
 const themeScript = `(function(){try{var s=localStorage.getItem('theme');var t=s==='light'||s==='dark'||s==='system'?s:'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';document.documentElement.style.colorScheme=d?'dark':'light'}catch(e){}})()`;
@@ -45,6 +48,7 @@ export default function RootLayout({
         "@id": `${siteUrl}/#person`,
         name: "Joaquín Nicolás Oviedo",
         url: siteUrl,
+        jobTitle: "Development Supervisor & Power Platform Developer",
         homeLocation: { "@type": "Country", name: "Argentina" },
         sameAs: [
           "https://www.linkedin.com/in/joaquin-oviedo/",

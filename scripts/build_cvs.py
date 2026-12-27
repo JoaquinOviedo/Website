@@ -4,13 +4,12 @@ from pathlib import Path
 
 from PIL import Image
 from docx import Document
-from docx.enum.section import WD_SECTION
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Mm, Pt, RGBColor
 
-from cv_content import CONTACT, CV, CV_VARIANTS, PROFILE_IMAGE, ROOT
+from cv_content import CONTACT, CV, CV_HARVARD, CV_VARIANTS, PROFILE_IMAGE, ROOT
 
 OUT = ROOT / "documents" / "cv"
 TMP = ROOT / "tmp" / "cv-build"
@@ -69,7 +68,7 @@ def crop_photo():
     return target
 
 
-def configure(doc):
+def configure(doc, locale):
     section = doc.sections[0]
     section.page_width = Mm(210); section.page_height = Mm(297)
     section.top_margin = Inches(0.52); section.bottom_margin = Inches(0.48)
@@ -83,8 +82,11 @@ def configure(doc):
     bullet.paragraph_format.left_indent = Inches(0.20); bullet.paragraph_format.first_line_indent = Inches(-0.14)
     bullet.paragraph_format.space_after = Pt(1.35); bullet.paragraph_format.line_spacing = 1.15
     props = doc.core_properties
-    props.title = "Joaquín Nicolás Oviedo - Curriculum Vitae"; props.subject = "Professional resume"
-    props.author = ""; props.last_modified_by = ""; props.comments = ""; props.keywords = ""
+    lang = OxmlElement("w:lang"); lang.set(qn("w:val"), "es-AR" if locale == "es" else "en-US")
+    normal._element.get_or_add_rPr().append(lang)
+    props.title = f'{CONTACT["name"]} - {"Currículum" if locale == "es" else "Resume"}'; props.subject = props.title
+    props.language = "es-AR" if locale == "es" else "en-US"
+    props.author = CONTACT["name"]; props.last_modified_by = ""; props.comments = ""; props.keywords = ""
 
 
 def section_title(doc, text):
@@ -103,6 +105,19 @@ def item_heading(doc, title, period=None, subtitle=None):
     if subtitle:
         p = doc.add_paragraph(); p.paragraph_format.space_after = Pt(0.5)
         set_font(p.add_run(subtitle), 9.4, italic=True, color=MUTED)
+
+
+def split_heading(doc, title, period, subtitle=None):
+    """Harvard entry: bold title with dates on the right tab stop, then an italic line."""
+    section = doc.sections[0]
+    p = doc.add_paragraph()
+    p.paragraph_format.space_before = Pt(2.5); p.paragraph_format.space_after = Pt(0.5)
+    p.paragraph_format.tab_stops.add_tab_stop(section.page_width - section.left_margin - section.right_margin, WD_TAB_ALIGNMENT.RIGHT)
+    set_font(p.add_run(title), 10.5, bold=True)
+    set_font(p.add_run(f"\t{period}"), 10.5)
+    if subtitle:
+        p = doc.add_paragraph(); p.paragraph_format.space_after = Pt(0.5)
+        set_font(p.add_run(subtitle), 10.5, italic=True)
 
 
 def add_bullet(doc, text):
@@ -130,21 +145,27 @@ def add_header(doc, data):
 
 
 def build(locale, data=None, out_dir=OUT):
+    global FONT
     data = data or CV[locale]
-    doc = Document(); configure(doc); add_header(doc, data)
+    harvard = data.get("layout") == "harvard"
+    FONT = "Times New Roman" if harvard else "Arial"
+    entry = split_heading if harvard else item_heading
+    doc = Document(); configure(doc, locale); add_header(doc, data)
     section_title(doc, data["sections"]["summary"])
     p = doc.add_paragraph(); p.paragraph_format.space_after = Pt(1)
     set_font(p.add_run(data["summary"]), 9.8)
     section_title(doc, data["sections"]["experience"])
     exp = data["experience"]
-    item_heading(doc, exp["company"], exp["period"], exp["role"])
+    entry(doc, exp["company"], exp["period"], exp["role"])
     for text in exp["bullets"]: add_bullet(doc, text)
     section_title(doc, data["sections"]["projects"])
     for project in data["projects"]:
-        item_heading(doc, project["heading"], project.get("period"))
+        entry(doc, project["heading"], project["period"])
         for text in project["bullets"]: add_bullet(doc, text)
     section_title(doc, data["sections"]["education"])
-    for title, period in data["education"]: item_heading(doc, title, period)
+    for degree, school, period, detail in data["education"]:
+        if harvard: entry(doc, school, period, f"{degree} | {detail}" if detail else degree)
+        else: entry(doc, degree, period, f"{school} | {detail}" if detail else school)
     section_title(doc, data["sections"]["skills"])
     for label, value in data["skills"]:
         p = doc.add_paragraph(); p.paragraph_format.space_after = Pt(1)
@@ -166,3 +187,6 @@ if __name__ == "__main__":
     for localized in CV_VARIANTS.values():
         for locale, data in localized.items():
             print(build(locale, data, variant_out))
+    for localized in CV_HARVARD.values():
+        for locale, data in localized.items():
+            print(build(locale, data, OUT / "harvard"))

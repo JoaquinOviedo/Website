@@ -47,6 +47,33 @@ export const balcarceProject = {
   },
   imageCredit: { label: "© OpenStreetMap contributors", url: "https://www.openstreetmap.org/copyright" },
   status: { es: "Simulador en desarrollo", en: "Simulator in development" },
+  statusUpdate: {
+    date: "2026-12",
+    dateLabel: { es: "Diciembre de 2026", en: "December 2026" },
+    summary: {
+      es: "El simulador sigue en desarrollo y ahora trabajo tanto con ChatGPT como con Claude. Ambos comparten las reglas del proyecto y un registro de tareas: cada uno reserva los archivos que va a modificar y puede pasarle el trabajo al otro para que lo revise o lo continúe.",
+      en: "The simulator is still in development, and I now work with both ChatGPT and Claude. They share the project rules and a task log: each one reserves the files it will change and can hand work over to the other to review or continue.",
+    },
+    progress: {
+      es: [
+        "Mañana, mediodía, atardecer y noche, combinables con cielo despejado, nubes o lluvia.",
+        "Asfalto que se moja y se seca de forma progresiva y cambia la distancia de frenado.",
+        "Nuevos materiales para pasto, asfalto, árboles y piedra.",
+        "Revisión por zonas del circuito, con ajustes en el cruce al sur del puente, las defensas y la grava.",
+      ],
+      en: [
+        "Morning, midday, sunset, and night settings, combined with clear skies, clouds, or rain.",
+        "Asphalt that gradually gets wet and dries, changing braking distances.",
+        "New materials for grass, asphalt, trees, and rock.",
+        "A zone-by-zone review of the circuit, with adjustments to the junction south of the bridge, barriers, and gravel.",
+      ],
+    },
+    next: {
+      es: "revisar las transiciones del paisaje en una vuelta completa y medir el rendimiento sostenido.",
+      en: "review landscape transitions over a full lap and measure sustained performance.",
+    },
+    aiTools: ["chatgpt", "claude"],
+  },
   learnings: {
     es: "Las referencias visuales ayudan a orientar el paisaje, y las pruebas del modelo permiten evaluar cómo se conduce. La geometría es una aproximación del circuito real.",
     en: "Visual references guide the landscape, and tests on the model help evaluate how it drives. The geometry is an approximation of the real circuit.",

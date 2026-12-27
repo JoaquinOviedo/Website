@@ -48,7 +48,7 @@ export default function RootLayout({
         "@id": `${siteUrl}/#person`,
         name: "Joaquín Nicolás Oviedo",
         url: siteUrl,
-        jobTitle: "Development Supervisor & Power Platform Developer",
+        jobTitle: "Software Developer",
         homeLocation: { "@type": "Country", name: "Argentina" },
         sameAs: [
           "https://www.linkedin.com/in/joaquin-oviedo/",

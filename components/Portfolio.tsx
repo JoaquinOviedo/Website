@@ -8,7 +8,6 @@ import {
 } from "react";
 import { CustomCursor } from "@/components/CustomCursor";
 import { CommunityEvidenceCarousel } from "@/components/CommunityEvidenceCarousel";
-import { LocalContext } from "@/components/LocalContext";
 import { ExperienceSection } from "@/components/portfolio/ExperienceSection";
 import { FocusSection } from "@/components/portfolio/FocusSection";
 import { Icon } from "@/components/portfolio/Icon";
@@ -126,7 +125,6 @@ export function Portfolio({ locale }: { locale: Locale }) {
           </ul>
         </nav>
         <div className="header-actions">
-          <LocalContext locale={locale} />
           {profile.cv[locale] ? (
             <a
               className="header-cv"

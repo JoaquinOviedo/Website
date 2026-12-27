@@ -33,7 +33,6 @@ export const wirinProject = {
   image: "/images/projects/wirin/dashboard-sanitized.webp",
   logo: "/images/projects/wirin/logo.webp",
   logoDark: "/images/projects/wirin/logo-dark.webp",
-  demo: "https://wirinadapta.vercel.app",
   repositories: [
     { label: "Frontend", url: "https://github.com/lucasdbarrios/WIRIN-FrontEnd" },
     { label: "Landing", url: "https://github.com/thomasloader1/wirin-landing" },

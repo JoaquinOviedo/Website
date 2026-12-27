@@ -29,7 +29,7 @@ CV = {
         "filename": "Joaquin_Oviedo_CV_ES.docx",
         "pdf_filename": "joaquin-oviedo-es.pdf",
         "portfolio_url": "https://joaquinoviedo.com/es/",
-        "title": "Supervisor de Desarrollo | Power Platform & Software Developer",
+        "title": "Software Developer | Power Platform y .NET",
         "photo": True,
         "sections": {
             "summary": "RESUMEN PROFESIONAL",
@@ -40,7 +40,7 @@ CV = {
             "languages": "IDIOMAS Y FORMACIÓN",
         },
         "summary": (
-            "Supervisor de desarrollo y desarrollador de software con experiencia en soluciones "
+            "Desarrollador de software y supervisor de desarrollo con experiencia en soluciones "
             "empresariales con Power Platform y .NET. Coordino el desarrollo de una aplicación "
             "corporativa y participo en su implementación, desde el relevamiento de necesidades "
             "hasta la entrega de mejoras."
@@ -92,7 +92,7 @@ CV = {
         "filename": "Joaquin_Oviedo_CV_EN.docx",
         "pdf_filename": "joaquin-oviedo-en.pdf",
         "portfolio_url": "https://joaquinoviedo.com/en/",
-        "title": "Development Supervisor | Power Platform & Software Developer",
+        "title": "Software Developer | Power Platform & .NET",
         "photo": False,
         "sections": {
             "summary": "PROFESSIONAL SUMMARY",
@@ -103,7 +103,7 @@ CV = {
             "languages": "LANGUAGES AND TRAINING",
         },
         "summary": (
-            "Development supervisor and software developer experienced in enterprise solutions with "
+            "Software developer and development supervisor experienced in enterprise solutions with "
             "Power Platform and .NET. I coordinate development of an enterprise application and "
             "contribute to its implementation, from gathering requirements to delivering "
             "improvements."

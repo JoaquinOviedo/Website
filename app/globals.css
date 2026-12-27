@@ -122,6 +122,10 @@ img {
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: blur(14px);
 }
+/* Below this width the equal side columns push the centered nav under the actions. */
+@media (max-width: 1000px) {
+  .site-header { grid-template-columns: auto minmax(0, 1fr) auto; }
+}
 .brand {
   justify-self: start;
   font-weight: 900;
@@ -550,62 +554,6 @@ footer div a {
   padding-top: 52px;
   background: #0e1726;
 }
-.local-context {
-  display: inline-flex;
-  min-height: 35px;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-  padding: 2px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--surface) 62%, transparent);
-  color: var(--muted);
-  font-size: .68rem;
-  font-variant-numeric: tabular-nums;
-}
-.local-context time {
-  min-width: 0;
-  padding: 0 .42rem;
-  color: var(--ink);
-  font-weight: 750;
-  text-align: center;
-}
-.local-context button {
-  display: flex;
-  min-width: 29px;
-  height: 29px;
-  align-items: center;
-  justify-content: center;
-  gap: .16rem;
-  padding: 0 .38rem;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-}
-.local-context button:hover { background: var(--paper); color: var(--ink); }
-.local-context button:disabled { cursor: wait; opacity: .65; }
-.local-context button b {
-  color: var(--ink);
-  font-size: .65rem;
-  letter-spacing: -.025em;
-  white-space: nowrap;
-}
-.weather-button > span {
-  color: var(--weather-color, #4b9cdb);
-  font-size: .78rem;
-  line-height: 1;
-}
-.weather-clear { --weather-color: #e9a21a; }
-.weather-cloudy { --weather-color: #6f9fc8; }
-.weather-fog { --weather-color: #8295a8; }
-.weather-rain { --weather-color: #3188d5; }
-.weather-snow { --weather-color: #53aeca; }
-.weather-storm { --weather-color: #8d72d8; }
-.weather-error { --weather-color: var(--accent); }
-.weather-loading { --weather-color: var(--muted); }
 .custom-cursor { display: none; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .custom-cursor {
@@ -2518,8 +2466,6 @@ footer div {
 @media (max-width: 560px) {
   .header-actions { gap: .35rem; }
   .header-cv { min-height: 33px; padding-inline: .5rem; }
-  .local-context { padding-left: .4rem; }
-  .local-context time { min-width: 2.65rem; font-size: .62rem; }
   .language { padding-inline: .38rem; }
   .project-card .project-visual { padding: .85rem; }
   .project-preview-window img { aspect-ratio: 4 / 3; }
@@ -3296,11 +3242,5 @@ h1 {
   .case-grid li,
   .case-ai-note p {
     font-size: 0.98rem;
-  }
-}
-
-@media (max-width: 350px) {
-  .local-context {
-    display: none;
   }
 }
